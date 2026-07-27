@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memoir | Customize Cover</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-surface border-b border-outline-variant sticky top-0 z-30">
+      <div class="max-w-container-max mx-auto px-6 md:px-16 py-4 flex justify-between items-center">
+        <span class="font-headline-md text-headline-md text-primary cursor-pointer" onclick="navigate('home')">Memoir</span>
+        <nav class="hidden md:flex items-center gap-8">
+          <span data-page="home" class="nav-link inactive-nav" onclick="navigate('home')">Home</span>
+          <span data-page="product" class="nav-link inactive-nav" onclick="navigate('product')">Make My Album</span>
+          <span data-page="cover" class="nav-link active-nav" onclick="navigate('cover')">Cover</span>
+          <span data-page="addphoto" class="nav-link inactive-nav" onclick="navigate('addphoto')">Add Photos</span>
+        </nav>
+        <div class="flex items-center gap-6">
+          <span class="material-symbols-outlined text-primary cursor-pointer" onclick="window.showToast('🛒 Shopping bag opened')">shopping_bag</span>
+          <span class="material-symbols-outlined text-primary cursor-pointer" onclick="window.showToast('👤 Account settings')">person</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1">
+      <section class="max-w-container-max mx-auto px-6 md:px-16 py-16">
+        <h2 class="font-headline-md">Customize Your Cover</h2>
+        <p class="text-secondary mt-1">Design a tactile exterior for your digital memories.</p>
+        
+        <div class="grid lg:grid-cols-4 gap-8 mt-8">
+          <!-- Left Panel - Controls -->
+          <div class="lg:col-span-1 space-y-6">
+            <!-- Graphics -->
+            <div>
+              <h4 class="text-xs uppercase tracking-widest text-on-surface-variant">Graphics</h4>
+              <div class="grid grid-cols-2 gap-3 mt-2">
+                <button class="border p-3 flex items-center gap-2 hover:bg-surface-container transition" onclick="window.showToast('🎨 Clip art library coming soon')">
+                  <span class="material-symbols-outlined">palette</span> Clip Art
+                </button>
+                <button class="border p-3 flex items-center gap-2 hover:bg-surface-container transition" onclick="document.getElementById('cover-photo-input').click()">
+                  <span class="material-symbols-outlined">upload</span> Upload
+                </button>
+                <input type="file" id="cover-photo-input" accept="image/*" style="display:none" onchange="window.uploadPhotoForCover(event)"/>
+              </div>
+            </div>
+
+            <!-- Line Art Icons -->
+            <div>
+              <h4 class="text-xs uppercase tracking-widest text-on-surface-variant">Line Art</h4>
+              <div class="grid grid-cols-3 gap-2 mt-2" id="icon-grid">
+                <!-- Icons rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Typography -->
+            <div>
+              <h4 class="text-xs uppercase tracking-widest text-on-surface-variant">Typography</h4>
+              <input placeholder="Title on Cover" id="cover-title-input" class="mt-2" oninput="window.updateCoverTitle(this.value)"/>
+            </div>
+
+            <!-- Orientation -->
+            <div>
+              <h4 class="text-xs uppercase tracking-widest text-on-surface-variant">Orientation</h4>
+              <div class="flex gap-2 mt-2">
+                <button onclick="window.updateCoverOrientation(0)" class="border px-4 py-1 hover:bg-surface-container transition">0°</button>
+                <button onclick="window.updateCoverOrientation(-20)" class="border px-4 py-1 hover:bg-surface-container transition">-20°</button>
+                <button onclick="window.updateCoverOrientation(20)" class="border px-4 py-1 hover:bg-surface-container transition">+20°</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center - Preview -->
+          <div class="lg:col-span-2 flex justify-center">
+            <div class="relative cover-preview border border-outline-variant bg-white p-1 flex shadow-xl" id="cover-preview">
+              <!-- Back cover -->
+              <div class="w-24 bg-[#f2f0ed] h-64 hidden md:block opacity-60"></div>
+              <!-- Spine -->
+              <div class="w-8 bg-[#ece9e4] h-64 gutter-effect flex items-center justify-center">
+                <span class="-rotate-90 text-xs tracking-widest uppercase whitespace-nowrap text-on-surface-variant/70" id="spine-text">Our Summer</span>
+              </div>
+              <!-- Front cover -->
+              <div class="w-64 md:w-80 bg-[#f2f0ed] h-64 relative overflow-hidden">
+                <!-- Texture overlay -->
+                <div class="absolute inset-0 bg-cover bg-center mix-blend-multiply opacity-30" id="cover-texture" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCfZgoU1qJQaXjz7mIzrtaYYTFDe64AFxfoR15quKvWUTTo0TjyIWcUO1ca0m5oC-yVP-aO5KaBCXbYjiXyvouf4rc9PSxXVuj81fPVL-LKqe9H4OAzQ3nuV273IhSB88j3UkqFBeO0M96Ow1g2Y7WGutdhYwgWJsMnA5-nwhcwCt7pUYEDxJbrAdOF9ZpNFf6sBgpHwij4A0PJLdq05tvoqcbLYj5pDFetChrJQnrvwCMOJVf2FHRb')"></div>
+                <!-- Effect overlay -->
+                <div id="effect-overlay" class="absolute inset-0 pointer-events-none transition-transform duration-500" style="background: linear-gradient(to bottom, rgba(255,248,241,0.6) 0%, transparent 30%); backdrop-filter: blur(6px);"></div>
+                <!-- Content -->
+                <div class="relative z-10 flex flex-col items-center justify-center h-full gap-4 p-4">
+                  <span id="preview-icon" class="material-symbols-outlined text-6xl text-on-surface/80">local_florist</span>
+                  <h3 id="preview-title" class="font-headline-md text-headline-md text-center">The Archives</h3>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel - Materials -->
+          <div class="lg:col-span-1 space-y-6">
+            <h4 class="text-xs uppercase tracking-widest text-on-surface-variant">Cover Material</h4>
+            <div class="space-y-3" id="material-options">
+              <!-- Materials rendered by JS -->
+            </div>
+
+            <!-- Save & Next Button -->
+            <button onclick="window.saveCoverAndNavigate()" class="btn-primary w-full mt-6 flex justify-between items-center">
+              Save & Next: Add Photos
+              <span class="material-symbols-outlined">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface-container border-t border-outline-variant">
+      <div class="max-w-container-max mx-auto px-6 md:px-16 py-12 flex flex-col md:flex-row justify-between items-center gap-8">
+        <div class="text-center md:text-left">
+          <div class="font-headline-sm text-headline-sm text-primary">Memoir</div>
+          <p class="font-label-md text-label-md text-on-surface-variant mt-2">© 2024 Memoir Digital Gallery.</p>
+        </div>
+        <div class="flex flex-wrap gap-8 justify-center">
+          <a href="#" class="font-label-md text-label-md text-on-surface-variant hover:underline">Privacy</a>
+          <a href="#" class="font-label-md text-label-md text-on-surface-variant hover:underline">Terms</a>
+          <a href="#" class="font-label-md text-label-md text-on-surface-variant hover:underline">Shipping</a>
+          <a href="#" class="font-label-md text-label-md text-on-surface-variant hover:underline">Contact</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="/js/app.js"></script>
+  <script src="/js/cover.js"></script>
+</body>
+</html>

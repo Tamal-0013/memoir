@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memoir | Add Photos</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-surface border-b border-outline-variant sticky top-0 z-30">
+      <div class="max-w-container-max mx-auto px-6 md:px-16 py-4 flex justify-between items-center">
+        <span class="font-headline-md text-headline-md text-primary cursor-pointer" onclick="navigate('home')">Memoir</span>
+        <nav class="hidden md:flex items-center gap-8">
+          <span data-page="home" class="nav-link inactive-nav" onclick="navigate('home')">Home</span>
+          <span data-page="product" class="nav-link inactive-nav" onclick="navigate('product')">Make My Album</span>
+          <span data-page="cover" class="nav-link inactive-nav" onclick="navigate('cover')">Cover</span>
+          <span data-page="addphoto" class="nav-link active-nav" onclick="navigate('addphoto')">Add Photos</span>
+        </nav>
+        <div class="flex items-center gap-6">
+          <span class="material-symbols-outlined text-primary cursor-pointer" onclick="window.showToast('🛒 Shopping bag opened')">shopping_bag</span>
+          <span class="material-symbols-outlined text-primary cursor-pointer" onclick="window.showToast('👤 Account settings')">person</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col lg:flex-row">
+      <!-- Sidebar - Photo Library -->
+      <aside class="w-80 bg-surface-container border-r border-outline-variant p-6 overflow-y-auto" style="height: calc(100vh - 140px);">
+        <button class="btn-primary w-full flex items-center justify-center gap-2" onclick="document.getElementById('photo-upload-multiple').click()">
+          <span class="material-symbols-outlined">add_a_photo</span> Upload Photos
+        </button>
+        <input type="file" id="photo-upload-multiple" accept="image/*" multiple style="display:none" onchange="window.uploadPhotos(event)"/>
+
+        <!-- Upload Progress -->
+        <div id="upload-progress-container" style="display:none" class="mt-2">
+          <div class="w-full bg-surface-container-highest rounded-full h-1 overflow-hidden">
+            <div id="upload-progress-bar" class="bg-primary h-full transition-all" style="width:0%"></div>
+          </div>
+          <span class="text-xs text-secondary mt-1 block" id="upload-progress-text">Uploading...</span>
+        </div>
+
+        <h4 class="text-xs uppercase tracking-widest text-on-surface-variant mt-6 mb-4">
+          Library (<span id="photo-count">0</span>)
+        </h4>
+        <div id="photo-library" class="grid grid-cols-2 gap-3">
+          <!-- Photos rendered by JS -->
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="flex-1 flex flex-col bg-surface-dim">
+        <!-- Page Navigator -->
+        <div class="h-24 bg-surface border-b border-outline-variant flex items-center px-6 gap-4 overflow-x-auto" id="page-navigator">
+          <!-- Pages rendered by JS -->
+        </div>
+
+        <!-- Album Spread -->
+        <div class="flex-1 flex items-center justify-center p-8" id="album-spread">
+          <div class="relative w-full max-w-4xl aspect-[1.4/1] bg-white border border-outline-variant shadow-xl flex" id="album-pages">
+            <!-- Left Page -->
+            <div class="flex-1 border-r border-outline-variant flex items-center justify-center photo-placeholder m-3" onclick="document.getElementById('photo-upload-multiple').click()">
+              <div class="text-center">
+                <span class="material-symbols-outlined text-5xl opacity-30">add_circle</span>
+                <p class="text-sm opacity-30">Drop photo here</p>
+              </div>
+            </div>
+            <!-- Right Page -->
+            <div class="flex-1 flex flex-col">
+              <div class="flex-1 photo-placeholder flex items-center justify-center m-2" onclick="document.getElementById('photo-upload-multiple').click()">
+                <span class="material-symbols-outlined text-4xl opacity-30">add_circle</span>
+              </div>
+              <div class="flex-1 photo-placeholder flex items-center justify-center m-2" onclick="document.getElementById('photo-upload-multiple').click()">
+                <span class="material-symbols-outlined text-4xl opacity-30">add_circle</span>
+              </div>
+            </div>
+            <!-- Page Numbers -->
+            <div class="absolute bottom-4 left-6 font-label-sm text-label-sm text-on-surface-variant">1</div>
+            <div class="absolute bottom-4 right-6 font-label-sm text-label-sm text-on-surface-variant">2</div>
+          </div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="h-24 bg-surface border-t border-outline-variant flex items-center justify-between px-8">
+          <button class="btn-outline" onclick="window.clearAllPhotos()">Clear All</button>
+          <div class="flex items-center gap-6">
+            <span class="text-sm text-secondary" id="photo-status">0 photos</span>
+            <button class="btn-primary" onclick="window.submitOrder()">Finish & Order</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="/js/app.js"></script>
+  <script src="/js/addphoto.js"></script>
+</body>
+</html>
