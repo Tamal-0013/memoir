@@ -1,3 +1,15 @@
+const path = require('path');
+
+// Serve static files with cache headers
+app.use(express.static('public', {
+  maxAge: '1d',
+  setHeaders: (res, path) => {
+    if (path.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
+
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
