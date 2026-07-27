@@ -1,4 +1,3 @@
-require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
@@ -11,7 +10,7 @@ const rateLimit = require('express-rate-limit');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// FIX 1: Trust proxy (Render uses a proxy)
+// FIX: Trust proxy (Render uses a proxy)
 app.set('trust proxy', 1);
 
 // Security Middleware
@@ -19,11 +18,11 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
 
-// FIX 2: Rate limiting with proxy support
+// Rate limiting with proxy support
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // limit each IP to 100 requests per windowMs
-  trustProxy: true, // Important for Render
+  trustProxy: true,
   standardHeaders: true,
   legacyHeaders: false,
   handler: (req, res) => {
@@ -42,7 +41,7 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static files with cache headers
+// Serve static files
 app.use(express.static('public', {
   maxAge: '1d',
   setHeaders: (res, path) => {
@@ -82,7 +81,7 @@ const upload = multer({
   }
 });
 
-// In-memory storage (replace with database in production)
+// In-memory storage
 let projects = [];
 let currentProject = {
   id: null,
