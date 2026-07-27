@@ -1,15 +1,3 @@
-const path = require('path');
-
-// Serve static files with cache headers
-app.use(express.static('public', {
-  maxAge: '1d',
-  setHeaders: (res, path) => {
-    if (path.endsWith('.html')) {
-      res.setHeader('Cache-Control', 'no-cache');
-    }
-  }
-}));
-
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -23,26 +11,46 @@ const rateLimit = require('express-rate-limit');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// FIX 1: Trust proxy (Render uses a proxy)
+app.set('trust proxy', 1);
+
 // Security Middleware
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
 
-// Rate limiting
+// FIX 2: Rate limiting with proxy support
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100 // limit each IP to 100 requests per windowMs
+  max: 100, // limit each IP to 100 requests per windowMs
+  trustProxy: true, // Important for Render
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      error: 'Too many requests, please try again later.'
+    });
+  }
 });
 app.use('/api/', limiter);
 
 // Middleware
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production' ? 'https://yourdomain.com' : '*',
+  origin: process.env.CORS_ORIGIN || '*',
   credentials: true
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static('public'));
+
+// Serve static files with cache headers
+app.use(express.static('public', {
+  maxAge: '1d',
+  setHeaders: (res, path) => {
+    if (path.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
 
 // Ensure upload directory exists
 const uploadDir = path.join(__dirname, 'public/uploads');
@@ -169,7 +177,6 @@ app.delete('/api/project/photo/:id', (req, res) => {
   const photo = currentProject.photos[photoIndex];
   const filePath = path.join(__dirname, 'public', photo.path);
   
-  // Delete file from disk
   if (fs.existsSync(filePath)) {
     try {
       fs.unlinkSync(filePath);
@@ -184,7 +191,6 @@ app.delete('/api/project/photo/:id', (req, res) => {
 
 // Clear all photos
 app.delete('/api/project/photos', (req, res) => {
-  // Delete all photo files
   currentProject.photos.forEach(photo => {
     const filePath = path.join(__dirname, 'public', photo.path);
     if (fs.existsSync(filePath)) {
@@ -219,7 +225,7 @@ app.post('/api/project/order', (req, res) => {
   
   projects.push(order);
   
-  // Reset project for new order (keep product selection and cover settings)
+  // Reset project
   currentProject = {
     id: null,
     selectedProduct: currentProject.selectedProduct,
@@ -258,7 +264,7 @@ app.use((err, req, res, next) => {
 // Start server
 app.listen(PORT, () => {
   console.log(`🚀 Memoir app running at http://localhost:${PORT}`);
-  console.log(`📸 Max file size: ${process.env.UPLOAD_LIMIT}`);
+  console.log(`📸 Max file size: ${process.env.UPLOAD_LIMIT || '10mb'}`);
   console.log(`📁 Upload directory: ${uploadDir}`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV}`);
+  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
 });
